@@ -496,9 +496,10 @@ SEND-TO-BUFFER."
           (command (M2-add-width-option (if M2-history (car M2-history) (M2-default-command)))))
       (M2 command name t)
       ;; Wait for the process to launch and display its initial prompt
-      (when-let ((proc (get-buffer-process send-to-buffer)))
-        (let ((timeout 2.0)
-              (patience 0.05))
+      (let ((proc (get-buffer-process send-to-buffer))
+            (timeout 2.0)
+            (patience 0.05))
+        (when proc
           (while (and (process-live-p proc)
                       (> timeout 0)
                       (not (with-current-buffer send-to-buffer
