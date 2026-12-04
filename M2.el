@@ -181,14 +181,6 @@
    (cons M2-symbols-function-regexp 'font-lock-builtin-face)
    (cons M2-symbols-constant-regexp 'font-lock-constant-face)))
 
-; TODO:
-; font-lock-warning-face
-; font-lock-variable-name-face
-; font-lock-builtin-face
-; font-lock-preprocessor-face
-; font-lock-doc-face
-; font-lock-negation-char-face
-
 (defun M2--in-output-block-p (pos)
   "Return non-nil if POS is inside an output block.
 This relies on `comint-mode` tagging output with the `field` text property."
