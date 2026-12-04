@@ -678,9 +678,6 @@ time we send new input to the M2 process."
 ;; M2-mode
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(if (not (boundp 'font-lock-constant-face))
-    (setq font-lock-constant-face font-lock-function-name-face))
-
 (defun M2-paren-change ()
   "Return change in paren depth on current line."
   (save-excursion
