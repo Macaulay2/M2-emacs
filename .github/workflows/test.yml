@@ -30,6 +30,11 @@ jobs:
         with:
           version: ${{ matrix.emacs-version }}
       - uses: leotaku/elisp-check@master
+        if: matrix.emacs-version != '24.4'
+      - name: Byte-compile
+        # elisp-check can't fetch packages over HTTPS with Emacs 24.4
+        if: matrix.emacs-version == '24.4'
+        run: emacs -Q --batch -L . -f batch-byte-compile *.el
 
   make-dist:
     runs-on: ubuntu-latest
