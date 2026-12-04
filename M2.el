@@ -178,7 +178,7 @@
   (list
    (cons M2-symbols-keyword-regexp  'font-lock-keyword-face)
    (cons M2-symbols-type-regexp     'font-lock-type-face)
-   (cons M2-symbols-function-regexp 'font-lock-function-name-face)
+   (cons M2-symbols-function-regexp 'font-lock-builtin-face)
    (cons M2-symbols-constant-regexp 'font-lock-constant-face)))
 
 ; TODO:
