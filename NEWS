@@ -1,0 +1,623 @@
+M2-emacs NEWS -- history of user-visible changes.
+
+* Version 1.26.11 (2026-11-20)
+
+** M2 can be installed as an ordinary Emacs package.
+Running `make dist' creates an installable tarball that can be
+installed with `M-x package-install-file'.  The package is also
+available from the Macaulay2 package archive at
+https://macaulay2.com/Repositories/Emacs/.
+
+** New user option `M2-language-server-command'.
+This gives the command and arguments used to start the Macaulay2
+language server, e.g. to run it on a remote host over SSH.  When it is
+nil (the default), M2-language-server is looked for in the same
+directory as `M2-exe' and then on `exec-path'.
+
+** Language-server clients must now be registered explicitly.
+The M2 language server is no longer added to Eglot or lsp-mode
+automatically.  Call `M2-register-eglot' after loading Eglot or
+`M2-register-lsp' after loading lsp-mode.  Both are autoloaded, also
+when loading M2-init.el.
+
+** `M2-command' now defaults to nil.
+When it is nil, the command line is built from the current value of
+`M2-exe' when a session starts, so customizing `M2-exe' after M2.el
+has loaded now takes effect.  Set `M2-command' to a full shell command
+to run Macaulay2 some other way, e.g. over SSH or in a container.
+
+** `M2-demo' now displays the current session in the new frame.
+It uses the same session as `M2-send-to-program', and with a prefix
+argument it prompts for the session buffer.  It previously assumed a
+buffer named *M2*.  It now signals an error if no session is running.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.26.06 (2026-06-10)
+
+** Support for the Macaulay2 language server.
+When Eglot or lsp-mode is loaded, M2-mode buffers are set up to use
+M2-language-server.
+
+** Emacs 24.4 or later is now required.
+
+** Sending code starts Macaulay2 if it is not already running.
+`M2-send-to-program' and related commands now start a Macaulay2
+session in the background when none is running and wait briefly for
+its first prompt.  They used to signal an error.
+
+** Files ending in .d and .dd now open in M2-mode.
+
+** M2-mode no longer indents with tab characters.
+`indent-tabs-mode' is now nil in M2-mode buffers.
+
+** "--" in Macaulay2 output is no longer highlighted as a comment.
+In the *M2* buffer, "--" in output (e.g. in "<--") no longer starts a
+comment that highlights the rest of the line.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.26.05 (2026-05-10)
+
+** Several key bindings in M2-comint-mode changed.
+`M2-position-point' is now on `C-c :' and `M2-toggle-truncate-lines'
+is now on `C-c C-t'.  `M2-jog-left' and `M2-jog-right' are now on
+`C-c <' and `C-c >'.  These were previously on keys with
+Control-Shift-C, which stopped the other `C-c' keys from working when
+typed with Shift.  The `scroll-left', `scroll-right' and
+`switch-to-completions' bindings, which never worked, were removed.
+
+** The customization group was renamed from Macaulay2 to M2.
+Use `M-x customize-group RET M2' to customize the package.
+
+** Some variables and functions were renamed or removed.
+The function `M2-version' is replaced by the constant
+`M2-symbols-version'.  The variable `M2-symbols' is renamed to
+`M2-symbols-completion-table'.  `M2-visible-horizontally' was removed;
+use `M2-on-screen' instead.  The electric commands were removed from
+the Macaulay2 menu.
+
+** Emacs 24.3 or later is now required.
+
+** D-mode.el is deprecated.
+It moved to the deprecated/ directory and is no longer installed with
+the package.
+
+** Sending code follows the session most recently started.
+After starting a session under a new name with `C-u C-u M-x M2',
+`M2-send-to-program' and related commands send to that session's
+buffer.  With a prefix argument, the prompt now offers the most recent
+buffer.  Command-line histories start out empty.
+
+** The --print-width option keeps its place when `M2' updates it.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.25.11 (2025-11-14)
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.25.05 (2025-05-15)
+
+** Unclosed strings or comments in output no longer mess up colors.
+When Macaulay2 output leaves a string or block comment open, an
+invisible closing delimiter is inserted before the next input prompt.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.24.11 (2024-11-01)
+
+** Jumping to source after reloading a file goes to the right place.
+The cache of file positions in Compilation mode is now cleared each
+time input is sent to Macaulay2.
+
+** File positions in output are matched more strictly.
+Only file names made of letters, digits, "/", ".", "_" and "-" (not
+starting with "-"), or names in double quotes, are recognized.  This
+stops text such as "{" from being taken as part of a file name.
+
+** `M2-send-to-program' adds a newline after a nonempty last line.
+This restores the old behavior when sending the last line of a buffer.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.24.05 (2024-05-14)
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.23 (2024-03-20)
+
+** `<f11>' in M2-comint-mode copies input from the demo buffer again.
+The new command `M2-send-input-or-get-input-from-demo-buffer', bound
+to `<f11>', copies the current line of the demo buffer to the prompt
+if the input line is empty, and otherwise sends the input.  The new
+command `M2-get-input-from-demo-buffer' does only the copying.  Both
+are in the menu.
+
+** New user option `M2-insert-tab-commands'.
+`M2-electric-tab' is now documented and used as the
+`indent-line-function'.  When called by a command in this list, it
+inserts `M2-indent-level' spaces if point is after text or the line is
+blank, and otherwise indents the line.
+
+** `M2-newline-and-indent' is obsolete; use `newline' instead.
+`RET' in M2-mode now runs `newline', so `electric-indent-mode' can be
+turned off.
+
+** `M2-send-input' is obsolete; use `comint-send-input' instead.
+`RET' in M2-comint-mode now runs `comint-send-input' and no longer
+forces `comint-use-prompt-regexp' to t.  Set it yourself to send only
+the current line when re-sending earlier input.
+
+** Indentation is now based on the last non-blank line.
+
+** Sending code with no running Macaulay2 process signals an error.
+The message explains how to start Macaulay2 first.
+
+** `M2-send-to-program' no longer has special behavior in *M2*.
+Use `<f11>' in M2-comint-mode to copy input from the demo buffer.
+
+** Output from infoHelp is no longer shown.
+The marker text that Macaulay2 prints to open an Info node is removed
+from the output.  When no Info page exists, a message is shown instead
+of an error.
+
+** `M2-demo' uses a 24-point version of the default font.
+
+** File names in double quotes are recognized as file positions.
+This allows jumping to source files whose paths contain spaces.
+
+** File names after an opening square bracket are matched correctly.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.22 (2023-06-14)
+
+** New commands for sending code to Macaulay2.
+`M2-send-line-to-program' (`C-c C-j'), `M2-send-region-to-program'
+(`C-c C-r'), `M2-send-buffer-to-program' (`C-c C-b'),
+`M2-send-buffer-from-beg-to-here-to-program' (`C-c <C-up>'),
+`M2-send-buffer-from-here-to-end-to-program' (`C-c <C-down>') and
+`M2-send-paragraph-to-program' (`C-c C-p').  `M2-send-to-program' is
+also bound to `<C-return>'.  All are in the menu.
+
+** Evaluated code is briefly highlighted.
+Controlled by the new user options `M2-blink-region-flag' (default t)
+and `M2-blink-delay'.  `M2-toggle-blink-region-flag' toggles it and is
+also in the menu.
+
+** File positions in Macaulay2 output use Compilation mode.
+M2-comint-mode turns on `compilation-shell-minor-mode', so file
+positions are highlighted, can be followed with the mouse, and work
+with `next-error'.  More positions are recognized than
+before, e.g. those printed by listSymbols.
+`M2-send-to-program-or-jump-to-source-code' is now `M2-send-input'.
+
+** `M2-dynamic-complete-symbol' was removed.
+Use `completion-at-point' instead.
+
+* Version 1.21 (2022-12-14)
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.20 (2022-05-13)
+
+** Menus for M2-mode and M2-comint-mode.
+
+** Symbol completion uses `completion-at-point'.
+`TAB' in M2-comint-mode and `C-c TAB' and `M-TAB' in both modes now
+run `completion-at-point'.  `M2-dynamic-complete-symbol' is obsolete.
+
+* Version 1.19 (2021-11-17)
+
+** `C-a' in M2-comint-mode moves to the end of the prompt.
+`comint-use-prompt-regexp' is now only forced to t while sending
+input, so input and output fields are separated correctly.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.18 (2021-05-30)
+
+** `indent-region' now works in M2-mode.
+`M2-electric-tab' is now the `indent-line-function' rather than being
+bound to `TAB' directly, so `C-M-\' indents a region.
+
+** D-mode indents by 4 and its electric semicolon works.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.17 (2021-01-08)
+
+** infoHelp opens documentation in Emacs Info mode.
+When the Macaulay2 infoHelp command is run in an M2-comint-mode
+buffer, the documentation node opens in another window.
+
+** Some key bindings and aliases were removed.
+The `<f5>' to `<f8>' bindings in M2-comint-mode were removed.  The
+lower-case aliases `m2-mode' and `m2-comint-mode' were removed.
+
+** Emacs 24.1 or later is now required.
+
+** `comint-prompt-read-only' is no longer set in M2-comint-mode.
+
+** Jumping to Function and FunctionBody source locations works again.
+Locations printed in the "-*...*-" comment style are recognized.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.16 (2020-07-11)
+
+** Visiting a .m2 file now selects `M2-mode' through autoloads.
+`M2', `M2-mode', `M2-comint-mode' and their lower-case aliases now
+have autoload cookies, as does an `auto-mode-alist' entry for files
+ending in .m2.  Files ending in .d or .dd likewise select `D-mode',
+the mode for the Macaulay2 interpreter language.
+
+** `M2-mode' is now derived from `prog-mode'.
+It was previously derived from `fundamental-mode', so hooks and
+settings for `prog-mode' now apply to Macaulay2 source buffers.
+
+** `M2-exe' is now a user option.
+It joins `M2-command' and `M2-indent-level' in the `Macaulay2'
+customization group, which now appears under `languages'.
+
+** `M2-version' is now a function.
+It returns the Macaulay2 version that the symbol lists were generated
+for.  The variable `M2-version' and the stub functions `M2-init-el'
+and `M2-symbols-el' were removed.
+
+** Prompts in the *M2* buffer are now read-only.
+
+** Changed the Emacs files' install location.
+Macaulay2 now installs them in share/emacs/site-lisp/Macaulay2
+instead of share/emacs/site-lisp, so `load-path' settings may need
+updating.  The help file M2-emacs-hlp.txt was renamed to
+M2-emacs-help.txt.
+
+** Updated the Macaulay2 symbol lists for highlighting and completion.
+
+* Version 1.12 (2018-06-28)
+
+** New variable `M2-version' gives the Emacs files' version.
+Also new are the stub functions `M2-init-el' and `M2-symbols-el'.
+Use them with `C-h f' to see which copy of M2-init.el and
+M2-symbols.el is loaded.
+
+** Completion now offers Macaulay2 symbols whose names contain digits.
+
+** Fixed the symbol lists for highlighting and completion.
+They were missing the symbols from Core and the preloaded packages.
+
+** Fixed `RET' on an earlier output line in the *M2* buffer.
+It now sends just that line, not everything from the start of the
+line to the end of the output.
+
+* Version 1.11 (2018-03-07)
+
+** Block comments now use the -* ... *- syntax.
+The {* ... *} syntax is no longer recognized as a comment, following
+the change in the Macaulay2 language.
+
+** Improved highlighting of ///.../// strings.
+These strings are highlighted again, including ones that contain
+runs of slashes.
+
+** Fixed highlighting of "..." strings that contain \".
+Backslash is now an escape character again.
+
+** An apostrophe is now part of a symbol rather than a word.
+
+** Removed `M2-el-version'.
+Both the command and the variable were removed.
+
+* Version 1.10 (2017-06-10)
+
+** Fixed {- being treated as the start of a comment.
+`--' comments are now highlighted by font lock instead of the syntax
+table, because Emacs cannot handle two comment styles whose
+two-character delimiters start with different characters.
+
+* Version 1.8 (2015-06-10)
+
+** `M-x M2' now keeps the *M2* buffer's text scale on restart.
+A text size set with `text-scale-adjust' is no longer reset.
+
+** Fixed `M2-send-to-program' dropping text like "i5 = " from input.
+Input prompts are now recognized only as "iN : " and output labels
+only as "oN = ", so a statement such as "i5 = foo" is sent whole.
+
+* Version 1.5 (2012-11-09)
+
+** `M2-indent-level' and `M2-command' are now user options.
+Both can be set with `M-x customize-group RET Macaulay2'.
+
+** The default indentation level is now 4 instead of 5.
+
+** `M-x M2' reuses a running session.
+If Macaulay2 is already running in the target buffer, `M2' pops to
+that buffer instead of starting another process.
+
+** The *M2* buffer now uses comint fields.
+The prompt and the input on a command line are separate fields, so
+`C-a' moves to the start of the input.
+
+** Backslash is now an operator character, not an escape character.
+
+* Version 1.4 (2011-02-07)
+
+** `RET' on a function's location in *M2* now jumps to its code.
+This applies to markers like {*Function[file:line:col-line:col]*} and
+{*FunctionBody[...]*} in the output of Macaulay2.
+
+** `RET' jumps to more kinds of source locations.
+`M2-send-to-program-or-jump-to-source-code' now also recognizes
+location ranges such as "res.m2:210:45-214:6:" and warnings like
+"Posets.m2:1358: warning: ...".  When the location is a range, the
+whole range becomes the active region.
+
+** Jumping to a location that can't be visited now signals an error.
+This applies when the source code came from standard input or the
+file doesn't exist.
+
+* Version 1.3 (2009-10-28)
+
+** `RET' also jumps to locations on lines starting with "| ".
+
+* Version 1.2 (2009-02-19)
+
+** `RET' on an error message in *M2* jumps to the source location.
+`RET' is now bound to `M2-send-to-program-or-jump-to-source-code'.
+On a line that starts with a "file:line:column:" location, it visits
+that file in another window.  Elsewhere, it sends input as before.
+
+** Several Macaulay2 sessions can now run at once.
+With `C-u C-u', `M-x M2' prompts for the tag that names the buffer.
+With a prefix argument, `M2-send-to-program' prompts for the buffer
+to send input to, with history.  The variable `M2-send-to-buffer' was
+replaced by `M2-send-to-buffer-history'.
+
+** New command `M2-el-version' displays the version of M2.el.
+
+** New variable `M2-shell-exe' sets the shell used to start Macaulay2.
+The default is /bin/sh.
+
+** Highlighting and completion now cover Text, Parsing and SimpleDoc.
+
+** `M2-demo' now opens an 80x30 frame.
+Previously the frame was 65x24.
+
+** Braces are now treated as a matching pair.
+
+** Removed the function `Macaulay2'.
+
+* Version 1.1 (2008-01-30)
+
+** Block comments {* ... *} are now recognized.
+
+** New variable `M2-el-version' identifying the revision of M2.el.
+
+** Highlighting and completion now cover the preloaded packages.
+They also include the names of all packages distributed with
+Macaulay2.
+
+** Renamed the files installed in site-lisp to start with M2-.
+emacs-hlp.txt is now M2-emacs-hlp.txt, emacs.m2 is now M2-emacs.m2
+and README is now M2-README.
+
+** Fixed `M2-comint-mode' changing other comint buffers.
+It sets `comint-dynamic-complete-functions' only in its own buffer,
+not globally.
+
+* Version 1.0 (2007-06-24)
+
+** `M-TAB' now completes Macaulay2 symbols.
+It runs `M2-dynamic-complete-symbol' in `M2-mode' and
+`M2-comint-mode', alongside the existing `C-c TAB'.
+
+* Version 0.9.92 (2006-10-12)
+
+** Strings are now highlighted only through the syntax table.
+The font-lock patterns for "..." and ///.../// strings were removed,
+so ///.../// strings are no longer highlighted.
+
+* Version 0.9.91 (2006-08-29)
+
+** `M-x M2' always passes the width of the current window.
+It adds or updates a `--print-width' option on the command line.  A
+prefix argument still allows editing the command line first.
+
+** Fixed `M-x M2-demo'.
+It no longer starts a second Macaulay2 process, and the demo frame
+now has a minibuffer and no menu bar.
+
+** `}' is no longer electric in `M2-mode'.
+
+* Version 0.9.9 (2006-05-29)
+
+** M2.el now provides both major modes.
+`M2-mode' edits Macaulay2 source.  The new `M2-comint-mode' is used
+in the *M2* buffer instead of a hook on plain comint mode.  Lower-case
+aliases `m2-mode' and `m2-comint-mode' are provided.  M2-mode.el is
+now obsolete and just loads M2.el.
+
+** Syntax highlighting in the *M2* buffer.
+Both modes highlight keywords, types, functions, constants and
+strings.  The highlighting uses symbol lists generated from all
+Macaulay2 packages.  The output prompts are no longer highlighted
+with the warning face.
+
+** `M-x M2' runs `M2-command' through /bin/sh.
+The default is "M2 --no-readline --print-width N", with N set from
+the screen width.  With a prefix argument, the command line can be
+edited in the minibuffer, with history in `M2-history'.  `M2-exe'
+names the executable.  The new function `Macaulay2' starts a session
+non-interactively.
+
+** Key bindings are now local to the Macaulay2 modes.
+`<f10>', `M-<f10>', `<f11>', `C-<f11>', `M-<f11>', `<f12>',
+`M-<f12>' and `C-c TAB' work in both modes and are no longer set
+globally.  The global bindings for `C-c m', `C-c s', `<kp-enter>' and
+the Sun function keys were removed, as was `C-c d'.
+
+** M2-init.el no longer changes global settings.
+It only sets up autoloads and the .m2 entry in `auto-mode-alist'.
+`transient-mark-mode' is now enabled buffer-locally by the modes.
+
+** `M2-send-to-program' can send to a buffer other than *M2*.
+The buffer is given by the buffer-local variable `M2-send-to-buffer'.
+
+** Changed the default demo buffer to *M2-demo-buffer*.
+`M2-demo-buffer' now defaults to that buffer, in `M2-mode', instead of
+"ann.m2".
+
+** Prompts with leading whitespace or repeated letters are recognized.
+Prompts such as "ii5 : " are recognized.
+
+** `RET' on an old input line sends only the text after the prompt.
+
+* Version 0.9.2 (2002-01-30)
+
+** Fixed errors when running under XEmacs.
+`M2-send-to-program' no longer fails when `mark-active' is undefined,
+and the constant face used for highlighting falls back to
+`font-lock-function-name-face' when `font-lock-constant-face' does
+not exist.
+
+* Version 0.9.1 (2002-01-05)
+
+** New file M2-init.el with the recommended Emacs setup.
+Macaulay2 now installs M2-init.el in its emacs directory.  Loading it
+sets `M2HOME' and `load-path', associates .m2 files with `M2-mode',
+autoloads `M2-mode' and `M2', binds `M2' to `C-c m' and `<f12>', makes
+`transient-mark-mode' active in Macaulay2 buffers and uses raw-text
+coding for the M2 process.
+
+** Double-quoted strings are now highlighted.
+
+** Underscore is now punctuation in the Macaulay2 syntax table.
+Word motion now treats x_1 as separate pieces instead of one word.
+
+** Key bindings are now defined in a form XEmacs also understands.
+
+* Version 0.9 (2001-03-20)
+
+** Keywords to highlight are now taken from the Macaulay2 language.
+Instead of a fixed list, every keyword of the language is highlighted,
+including `for', `from', `to', `when', `break' and `return'.
+
+** Symbol completion now offers every symbol beginning with a letter.
+Single-letter symbols were previously left out.
+
+** `D-mode' now highlights the `return' keyword.
+
+** Fixed highlighting of strings delimited by ///.
+
+** `M2-mode' and the *M2* buffer no longer fail without font-lock.
+
+* Version 0.8.56 (1999-12-20)
+
+** Syntax highlighting in `M2-mode' and the *M2* buffer.
+Keywords, types, functions, constants and strings delimited by /// are
+highlighted using font-lock.  The lists of names are generated from
+Macaulay2 itself, along with the completion list, in M2-symbols.el.
+
+** New command `M2-find-documentation', bound to `C-c d'.
+It prompts for a topic (defaulting to the word at point), looks it up
+in the index of the HTML documentation, and displays the page with
+the Emacs/W3 browser.  It is available in both `M2-mode' and the *M2*
+buffer, and requires `M2HOME' to be set to the Macaulay2 directory in
+your init file.
+
+** New `D-mode' for editing source code written in the D language.
+D is the language used for the Macaulay2 interpreter.  The mode
+provides highlighting, indentation and electric keys similar to
+`M2-mode'.
+
+** The apostrophe is now a word constituent in `M2-mode'.
+A name with a prime, such as x', is now treated as one word.
+
+* Version 0.8.47 (1998-11-17)
+
+** The tutorial emacs.hlp has been renamed emacs-hlp.txt.
+
+* Version 0.8.46 (1998-09-17)
+
+** Font-lock is now turned on in `M2-mode' and the *M2* buffer.
+The *M2* buffer also uses the `M2-mode' syntax table, so comments and
+strings are recognized there.
+
+** `M2-send-to-program' now ignores whitespace after the last prompt.
+At the end of the *M2* buffer, a prompt followed by whitespace is
+treated like a bare prompt, so the next line comes from the demo
+buffer.
+
+** `comment-column' is now 60 in `M2-mode' (was 42).
+
+** The `M2-demo' frame now chooses a font for the window system.
+Windows uses Lucida Console and X uses a 24-point Courier font.  The
+frame has no minibuffer and is placed at the top left of the screen.
+
+* Version 0.8.42 (1998-06-23)
+
+** Function keys on Sun keyboards are now supported.
+`<SunF36>' and `<SunF37>' work like `<f11>' and `<f12>' for
+`M2-send-to-program', `M2-switch-to-demo-buffer', `M2-set-demo-buffer'
+and `M2-demo'.
+
+** A file can now select `M2-mode' with "-*- mode: M2 -*-".
+Emacs converts the mode name to lowercase, so a `m2-mode' alias was
+added.
+
+** `M2' now starts Macaulay2 with the -tty option.
+
+** The tutorials are now generated from the Macaulay2 documentation.
+emacs.hlp and emacs.m2 are text versions of the documentation nodes
+"running Macaulay 2 in emacs" and "editing Macaulay 2 code with
+emacs".
+
+* Version 0.8.40 (1998-02-24)
+
+** New hook `M2-mode-hook', run when `M2-mode' starts.
+
+** M2.el now loads even when M2-symbols.el is missing.
+Symbol completion then has no symbols to offer.
+
+* Version 0.8.36 (1997-10-22)
+
+** New command `M2-match-previous-bracketed-input' on `M-<f10>'.
+It moves backward to the previous region bracketed by <<< and >>> and
+marks it, complementing `M2-match-next-bracketed-input' on `<f10>'.
+
+** The `M2-demo' frame is now 80x24 characters with a 12x24 font.
+
+* Version 0.8.26 (1997-08-07)
+
+** Earliest version in the revision history.
+
+** M2.el runs Macaulay2 in a comint buffer *M2*.
+Start it with `M2'.  `TAB' completes Macaulay2 symbols and file names,
+and `<f8>' or `C-c c' switches to the completions window.  Long lines
+are truncated; `<f2>' or `C-c .', `<f3>' or `C-c <', `<f4>' or
+`C-c >', `<f6>' or `C-c l' and `<f7>' or `C-c r' scroll horizontally,
+and `<f5>' or `C-c ?' toggles line truncation.
+
+** `M2-send-to-program' sends code to Macaulay2.
+It is bound to `<f11>', `C-c s' and `<kp-enter>', and sends the
+current line (without any prompt) or the active region.  `<f10>'
+(`M2-match-next-bracketed-input') marks the next code between <<< and
+>>>.
+
+** Demo support.
+`M-<f11>' (`M2-set-demo-buffer') picks a buffer of demo input,
+`C-<f11>' switches to it, and `M-<f12>' (`M2-demo') opens a frame with
+a large font.  Pressing `<f11>' at the end of the *M2* buffer brings
+in the next demo line, and pressing it again runs it.
+
+** M2-mode.el provides `M2-mode' for editing Macaulay2 code.
+It has "--" comments, automatic indentation, electric `;' and `}', and
+`C-c TAB' for symbol completion.
+
+----------------------------------------------------------------------
+Local variables:
+mode: outline
+End:
