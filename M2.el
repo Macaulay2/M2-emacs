@@ -786,8 +786,6 @@ by START and END."
 
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("\\.m2\\'" . M2-mode))
-;;;###autoload
-(add-to-list 'auto-mode-alist '("\\.dd?\\'" . M2-mode))
 
 (defcustom M2-language-server-command nil
   "Command and arguments for the Macaulay2 language server.
