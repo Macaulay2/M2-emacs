@@ -1,7 +1,7 @@
 M2 = M2
 VERSION := $(shell sed -n 's/^;; Version: //p' M2.el | awk -F. '{printf "%d.%d.%d", $$1, $$2, $$3}')
 PACKAGE = M2-$(VERSION)
-PACKAGE_FILES = M2.el M2-mode.el M2-init.el M2-symbols.el M2-emacs-help.txt M2-emacs.m2 README.md LICENSE
+PACKAGE_FILES = M2.el M2-mode.el M2-init.el M2-symbols.el M2-emacs-help.txt M2-emacs.m2 README.md NEWS LICENSE
 
 all: dist
 
