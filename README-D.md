@@ -29,13 +29,24 @@ it works with a build tree of Macaulay2:
 The translate keys are the keys that send code to Macaulay2 in `M2-mode`, which
 come from ESS; `C-c C-f` is ESS's key for evaluating a function. As in
 `M2-mode`, the text is highlighted for a moment, following
-`M2-blink-region-flag` and `M2-blink-delay`. The buffer is always translated as
-a whole, saved or not, and the C buffer starts at the C for point. In the C
-buffer, `C-c C-o` goes back to the D source, `C-RET` or `C-j` visits the same
-place in the C file that the build generated (in another window with `C-u`),
-`a` shows or hides the rest of the C, and `g` runs `scc1` again. If `scc1`
-reports errors, they are shown in a compilation buffer instead. `M-x flymake-mode` (Emacs 26 or later) shows
-`scc1`'s errors as you type.
+`M2-blink-region-flag` and `M2-blink-delay`.
+
+Each translate command runs `scc1` on the whole buffer, including any unsaved
+changes, and shows the resulting C in a separate buffer, starting at the C for
+the current line. If `scc1` reports errors, no C is shown; the errors are
+listed in a compilation buffer, where you can jump to each one. In the C
+buffer:
+
+| Key                         | Command                                                       |
+|-----------------------------|---------------------------------------------------------------|
+| `C-c C-o`                   | Go back to the D source                                       |
+| `C-RET` or `C-j`            | Visit the same place in the C file that the build generated   |
+| `a`                         | Show or hide the rest of the C                                |
+| `g`                         | Run `scc1` again                                              |
+
+To visit that file in another window, use `C-u C-RET` or `C-u C-j`.
+
+`M-x flymake-mode` (Emacs 26 or later) shows `scc1`'s errors as you type.
 
 The build tree is found automatically: `M2-d-build-directory` if it is set,
 otherwise `$M2BUILDDIR`, then `BUILD/build` in the source tree, then the most
