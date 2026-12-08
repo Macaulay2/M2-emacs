@@ -253,6 +253,12 @@ of program and arguments (not a shell command string):
 (setq M2-language-server-command '("ssh" "my-server" "M2-language-server"))
 ```
 
+Alternatively, [m2-ls](https://github.com/AlexanderGolys/m2-ls) may be used instead.
+
+```elisp
+(setq M2-language-server-command (list (expand-file-name "~/.cargo/bin/m2-ls")))
+```
+
 `M2-command` configures the interactive session only; it does not select an LSP
 server. Configure the LSP command separately when using SSH or containers, and
 ensure that the server can access the document paths used by the client.
