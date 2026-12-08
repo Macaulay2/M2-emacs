@@ -38,7 +38,9 @@
 ;;     `C-c C-p', `C-c C-b', `C-c C-<up>' and `C-c C-<down>' show the
 ;;     C for the line, region, paragraph, buffer, or buffer before or
 ;;     after point, and `C-c C-f' (ESS's key for evaluating a function)
-;;     shows it for the current top-level form.
+;;     shows it for the current top-level form.  In that C, `C-RET'
+;;     or `C-j' (`M2-d-visit-build-c-file') visits the same place in
+;;     the C file that the build generated.
 ;;   - `M2-d-flymake' is a Flymake backend; enable `flymake-mode' to
 ;;     see scc1's errors as you type.
 ;;
@@ -767,6 +769,11 @@ screen columns from 0 and TYPE is `error' or `warning'."
       (user-error "Buffer is not visiting a .d or .dd file"))
     (file-name-nondirectory file)))
 
+(defun M2-d--c-file-name (name)
+  "Return the name of the C file that scc1 makes from the D file NAME."
+  (concat (file-name-sans-extension name)
+          (if (string-match-p "\\.dd\\'" name) "-tmp.cc" "-tmp.c")))
+
 (defun M2-d--prepare-scc1 (build)
   "Copy the buffer for scc1 into a new temporary directory.
 BUILD is the build tree.  Return a list (DIRECTORY SCC1 ARGS) for
@@ -813,6 +820,12 @@ Group 1 is the line number and group 2 the file.")
 
 (defvar-local M2-d--source-buffer nil
   "In a buffer of scc1 output, the D buffer it was made from.")
+
+(defun M2-d--live-source-buffer ()
+  "Return `M2-d--source-buffer', or signal an error if it was killed."
+  (unless (buffer-live-p M2-d--source-buffer)
+    (user-error "The D buffer for this output no longer exists"))
+  M2-d--source-buffer)
 
 (defvar-local M2-d--source-name nil
   "In a buffer of scc1 output, the name of the D file without directory.")
@@ -872,6 +885,67 @@ Return non-nil if there was a chunk to go to."
         (forward-line 1)
         (back-to-indentation)
         t))))
+
+(defun M2-d--directive-at-match ()
+  "Return the line directive just matched as a cons (LINE . FILE).
+FILE is without its directory, since scc1 names the D file as it
+was given on its command line."
+  (cons (string-to-number (match-string 1))
+        (file-name-nondirectory (match-string 2))))
+
+(defun M2-d--search-directive (directive &optional bound)
+  "Move past the next line directive equal to DIRECTIVE.
+DIRECTIVE is a cons (LINE . FILE) as made by `M2-d--directive-at-match'.
+BOUND bounds the search.  Return non-nil if there was one."
+  (let ((found nil))
+    (while (and (not found)
+                (re-search-forward M2-d--line-directive-re bound t))
+      (setq found (equal (M2-d--directive-at-match) directive)))
+    found))
+
+(defun M2-d--c-position ()
+  "Return where point is in the C, relative to the line directives.
+Return a list (DIRECTIVE N LINES COLUMN).  DIRECTIVE is the last line
+directive at or before point, as a cons (LINE . FILE), or nil if there
+is none; N is the number of the same directives before it; LINES is
+the number of lines from it, or from the start of the buffer, to
+point; and COLUMN is the column of point."
+  (save-excursion
+    (let ((column (current-column))
+          (bol (line-beginning-position))
+          (eol (line-end-position))
+          (directive nil)
+          (start (point-min))
+          (n 0))
+      (goto-char (point-min))
+      (while (re-search-forward M2-d--line-directive-re eol t)
+        (setq directive (M2-d--directive-at-match)
+              start (line-beginning-position)))
+      (when directive
+        (goto-char (point-min))
+        (while (M2-d--search-directive directive start)
+          (setq n (1+ n))))
+      (list directive n (count-lines start bol) column))))
+
+(defun M2-d--goto-c-position (position)
+  "Move to POSITION, as returned by `M2-d--c-position' in other C.
+If the C here has fewer of its line directive, go to the C for its
+line as `M2-d--goto-c-line' does.  Return non-nil if there was a
+place to go to."
+  (let ((directive (nth 0 position))
+        (found t))
+    (goto-char (point-min))
+    (when directive
+      (dotimes (_ (1+ (nth 1 position)))
+        (when found
+          (setq found (M2-d--search-directive directive))))
+      (when found
+        (beginning-of-line)))
+    (if found
+        (progn (forward-line (nth 2 position))
+               (move-to-column (nth 3 position))
+               t)
+      (M2-d--goto-c-line (car directive) (cdr directive)))))
 
 (defun M2-d--form-end-line (line)
   "Return the last line of the top-level form holding LINE, or nil."
@@ -973,6 +1047,8 @@ This uses the nearest line directive before point."
     (define-key map "g" #'revert-buffer)
     (define-key map "q" #'quit-window)
     (define-key map "a" #'M2-d-c-toggle-filter)
+    (define-key map (kbd "<C-return>") #'M2-d-visit-build-c-file)
+    (define-key map (kbd "C-j") #'M2-d-visit-build-c-file)
     map)
   "Keymap for `M2-d-c-output-mode'.")
 
@@ -988,6 +1064,9 @@ This uses the nearest line directive before point."
   '("from-D"
     ["Go to D Source" M2-d-find-source
      :help "Visit the D line that the C at point comes from"]
+    ["Go to the Build's C" M2-d-visit-build-c-file
+     :visible M2-d-c-output-mode
+     :help "Visit the same place in the C file that the build generated"]
     ["Show Only Selected Lines" M2-d-c-toggle-filter
      :style toggle :selected M2-d--c-filtered
      :visible M2-d-c-output-mode :active M2-d--c-range
@@ -995,6 +1074,33 @@ This uses the nearest line directive before point."
     ["Translate Again" revert-buffer
      :visible M2-d-c-output-mode
      :help "Run scc1 again on the current text of the D buffer"]))
+
+(defun M2-d--visit-build-c-file (source goto &optional other-window)
+  "Visit the C file that the build generated from the D buffer SOURCE.
+Visit it in another window if OTHER-WINDOW is non-nil.  Call GOTO
+with no arguments there to move point, then warn if the file may be
+older than the text of SOURCE."
+  (let (c-file stale)
+    (with-current-buffer source
+      (setq c-file (expand-file-name
+                    (M2-d--c-file-name (M2-d--source-name))
+                    (M2-d--build-subdirectory (M2-d--build-directory)))
+            stale (or (buffer-modified-p)
+                      (file-newer-than-file-p buffer-file-name c-file))))
+    (unless (file-exists-p c-file)
+      (user-error "%s does not exist; build it, or use `M2-d-translate-to-c'"
+                  c-file))
+    (if other-window
+        (find-file-other-window c-file)
+      (find-file c-file))
+    (M2-d-c-mode 1)
+    (funcall goto)
+    (recenter)
+    (when stale
+      (message "%s may be out of date; rebuild, or use %s for the current text"
+               (file-name-nondirectory c-file)
+               (substitute-command-keys
+                "\\<M2-d-mode-map>\\[M2-d-translate-to-c]")))))
 
 ;;;###autoload
 (defun M2-d-find-c-file ()
@@ -1005,28 +1111,33 @@ for the current line, or the closest one before it.  In that buffer,
 \\<M2-d-c-mode-map>\\[M2-d-find-source] goes back to the D source."
   (interactive)
   (let* ((name (M2-d--source-name))
-         (build (M2-d--build-directory))
-         (c-file (expand-file-name
-                  (concat (file-name-sans-extension name)
-                          (if (string-match-p "\\.dd\\'" name) "-tmp.cc" "-tmp.c"))
-                  (M2-d--build-subdirectory build)))
          (line (save-restriction (widen) (line-number-at-pos)))
-         (form-end (M2-d--form-end-line line))
-         (stale (or (buffer-modified-p)
-                    (file-newer-than-file-p buffer-file-name c-file))))
-    (unless (file-exists-p c-file)
-      (user-error "%s does not exist; build it, or use `M2-d-translate-to-c'"
-                  c-file))
-    (find-file-other-window c-file)
-    (M2-d-c-mode 1)
-    (unless (M2-d--goto-c-line line name form-end)
-      (message "No C for line %d of %s" line name))
-    (recenter)
-    (when stale
-      (message "%s may be out of date; rebuild, or use %s for the current text"
-               (file-name-nondirectory c-file)
-               (substitute-command-keys
-                "\\<M2-d-mode-map>\\[M2-d-translate-to-c]")))))
+         (form-end (M2-d--form-end-line line)))
+    (M2-d--visit-build-c-file
+     (current-buffer)
+     (lambda ()
+       (unless (M2-d--goto-c-line line name form-end)
+         (message "No C for line %d of %s" line name)))
+     t)))
+
+(defun M2-d-visit-build-c-file (&optional other-window)
+  "Visit the place in the build's generated C that matches point.
+In the C shown by `M2-d-translate-to-c' and its kin, visit the C file
+that the build generated from the same D file, as
+`M2-d-find-c-file' does, at the same place: after as many of the
+same line directive as here, at the same line and column.  This is
+exact when the two agree.  If the build's C has fewer of that
+directive, go to the C for its source line instead.  With a prefix
+argument OTHER-WINDOW, visit the file in another window."
+  (interactive "P")
+  (let ((position (M2-d--c-position)))
+    (M2-d--visit-build-c-file
+     (M2-d--live-source-buffer)
+     (lambda ()
+       (unless (M2-d--goto-c-position position)
+         (message "No C for line %d of %s"
+                  (car (nth 0 position)) (cdr (nth 0 position)))))
+     other-window)))
 
 (defun M2-d--show-c-output (source name c-file range line form-end)
   "Show the C in C-FILE that scc1 made from the buffer SOURCE.
@@ -1073,10 +1184,8 @@ the last line of the top-level form holding it."
 
 (defun M2-d--c-revert (&rest _)
   "Run scc1 again on the source of this output."
-  (unless (buffer-live-p M2-d--source-buffer)
-    (user-error "The D buffer for this output no longer exists"))
   (let ((range M2-d--c-range))
-    (with-current-buffer M2-d--source-buffer
+    (with-current-buffer (M2-d--live-source-buffer)
       (M2-d--compile range (save-restriction (widen) (line-number-at-pos))))))
 
 (defun M2-d--show-scc1-errors (source name output status)
@@ -1108,10 +1217,7 @@ source line to go to."
          (setup (M2-d--prepare-scc1 build))
          (dir (nth 0 setup))
          (form-end (M2-d--form-end-line line))
-         (c-file (expand-file-name
-                  (concat (file-name-sans-extension name)
-                          (if (string-match-p "\\.dd\\'" name) "-tmp.cc" "-tmp.c"))
-                  dir)))
+         (c-file (expand-file-name (M2-d--c-file-name name) dir)))
     (message "Running scc1 on %s..." name)
     (condition-case err
         (M2-d--run-scc1

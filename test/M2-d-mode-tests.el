@@ -472,6 +472,64 @@ int g;
             (should (= (line-number-at-pos) 6))))
       (kill-buffer source))))
 
+(defconst M2-d-test-c-translation
+  (replace-regexp-in-string "\"[^\"\n]*/" "\"" M2-d-test-c-output)
+  "C as scc1 writes it for the translate commands, run on the bare file name.")
+
+(ert-deftest M2-d-test-c-position ()
+  (let (position)
+    (with-temp-buffer
+      (insert M2-d-test-c-translation)
+      (goto-char (point-min))
+      (search-forward "int y")
+      (setq position (M2-d--c-position))
+      (should (equal position '((3 . "foo.d") 1 1 7)))
+      (goto-char (point-min))
+      (should (equal (M2-d--c-position) '(nil 0 0 0)))
+      (search-forward "# line 4 \"bar")
+      (should (equal (M2-d--c-position) '((4 . "bar.d") 0 0 15))))
+    (with-temp-buffer
+      (insert M2-d-test-c-output)
+      (should (M2-d--goto-c-position position))
+      (should (looking-at ";"))
+      (should (looking-back "int y" (line-beginning-position)))
+      (should (M2-d--goto-c-position '(nil 0 2 1)))
+      (should (looking-at "include <math.h>"))
+      ;; With fewer of the directive, go to the C for its line.
+      (should (M2-d--goto-c-position '((3 . "foo.d") 2 1 0)))
+      (should (looking-at "static int f"))
+      (should-not (M2-d--goto-c-position '((2 . "foo.d") 0 1 0))))))
+
+(ert-deftest M2-d-test-visit-build-c-file ()
+  (M2-d-test-with-tree root
+    (let* ((build (expand-file-name "BUILD/build/" root))
+           (file (expand-file-name "Macaulay2/d/foo.d" root))
+           (c-file (expand-file-name "Macaulay2/d/foo-tmp.c" build))
+           (source nil)
+           (visited nil))
+      (M2-d-test-make-tree root build "config.status"
+                           (cons "Macaulay2/d/foo-tmp.c" M2-d-test-c-output))
+      (write-region "" nil file nil 'nomessage)
+      (unwind-protect
+          (progn
+            (setq source (find-file-noselect file))
+            (with-temp-buffer
+              (insert M2-d-test-c-translation)
+              (setq M2-d--source-buffer source
+                    M2-d--source-name "foo.d")
+              (goto-char (point-min))
+              (search-forward "return")
+              (save-window-excursion
+                (M2-d-visit-build-c-file)
+                (setq visited (current-buffer))
+                (should (equal buffer-file-name c-file))
+                (should M2-d-c-mode)
+                (should (looking-at " y;")))))
+        (when (buffer-live-p visited)
+          (kill-buffer visited))
+        (when (buffer-live-p source)
+          (kill-buffer source))))))
+
 ;;;; scc1 messages
 
 (defconst M2-d-test-scc1-output
