@@ -227,7 +227,8 @@ This relies on `comint-mode` tagging output with the `field` text property."
      ["Start Macaulay2"               M2]
      ["Send line/region to Macaulay2" M2-send-to-program]
      ["Send line to Macaulay2"        M2-send-line-to-program]
-     ["Send region to Macaulay2"      M2-send-region-to-program]
+     ["Send region to Macaulay2"      M2-send-region-to-program
+      :active (use-region p)]
      ["Send buffer to Macaulay2"      M2-send-buffer-to-program]
      ["Send buffer to here to Macaulay2"
       M2-send-buffer-from-beg-to-here-to-program]
