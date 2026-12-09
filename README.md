@@ -3,7 +3,7 @@ Emacs Package for Macaulay2
 
 To get started with running Macaulay2 with Emacs, look at the file [`M2-emacs-help.txt`](M2-emacs-help.txt), which is a text version of the documentation node available via `help "running Macaulay2 in Emacs"`. To learn how to edit a file with Macaulay2 code in it using Emacs, see the file `M2-emacs.m2`, which is a text version of the documentation node available via `help "editing Macaulay2 code with Emacs"`.
 
-`M2.el` provides `M2-mode`, for editing Macaulay2 source, and `M2-comint-mode`, for running a Macaulay2 session within an Emacs buffer. The syntax highlighting symbols are defined in `M2-symbols.el`. `M2-mode.el` is kept for compatibility with older configurations.
+`M2.el` provides `M2-mode`, for editing Macaulay2 source, and `M2-comint-mode`, for running a Macaulay2 session within an Emacs buffer. The syntax highlighting symbols are defined in `M2-symbols.el`. `M2-d-mode.el` provides `M2-d-mode`, for editing the interpreter's D sources; see [README-D.md](README-D.md). `M2-mode.el` is kept for compatibility with older configurations.
 
 After installation, `M-x M2` starts a session. Opening an `.m2` file selects
 `M2-mode` automatically, where F12 starts or switches to a session. To make F12

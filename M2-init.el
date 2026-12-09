@@ -38,8 +38,13 @@
 (autoload 'M2-comint-mode "M2" "Macaulay2 command interpreter mode" t)
 (autoload 'M2-register-eglot "M2" "Register Macaulay2 with Eglot")
 (autoload 'M2-register-lsp "M2" "Register Macaulay2 with lsp-mode")
+(autoload 'M2-d-mode "M2-d-mode" "Macaulay2 interpreter D source editing mode" t)
+(autoload 'M2-d-find-c-file "M2-d-mode" "Show the C generated for the current D line" t)
+(autoload 'M2-d-translate-to-c "M2-d-mode" "Translate the D buffer to C with scc1" t)
+(autoload 'M2-d-find-source "M2-d-mode" "Visit the D source of the C at point" t)
 (add-to-list 'auto-mode-alist '("\\.m2\\'" . M2-mode))
-(add-to-list 'auto-mode-alist '("\\.dd?\\'" . M2-mode))
+(add-to-list 'auto-mode-alist '("\\.dd\\'" . M2-d-mode))
+(add-to-list 'auto-mode-alist '("/Macaulay2/[cd]/[^/]*\\.d\\'" . M2-d-mode))
 
 (provide 'M2-init)
 
