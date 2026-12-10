@@ -36,17 +36,27 @@
   "@M2VERSION@"
   "The M2 version used to generate the symbols used by the M2 major modes.")
 
+(defconst M2-symbols-keywords '( @M2KEYWORDS@ )
+  "List of Macaulay2 keywords.")
+(defconst M2-symbols-types '( @M2DATATYPES@ )
+  "List of Macaulay2 types.")
+(defconst M2-symbols-functions '( @M2FUNCTIONS@ )
+  "List of Macaulay2 functions.")
+(defconst M2-symbols-constants '( @M2CONSTANTS@ )
+  "List of Macaulay2 constants, including package names.")
+
 (defconst M2-symbols-completion-table
-  '( @M2SYMBOLS@ )
+  (append M2-symbols-keywords M2-symbols-types
+          M2-symbols-functions M2-symbols-constants)
   "A list of the symbols available in Macaulay2, for use with dynamic completion." )
 
-(defconst M2-symbols-keyword-regexp  (regexp-opt '( @M2KEYWORDS@  ) 'words)
+(defconst M2-symbols-keyword-regexp  (regexp-opt M2-symbols-keywords  'words)
   "Regular expression for Macaulay2 keywords.")
-(defconst M2-symbols-type-regexp     (regexp-opt '( @M2DATATYPES@ ) 'words)
+(defconst M2-symbols-type-regexp     (regexp-opt M2-symbols-types     'words)
   "Regular expression for Macaulay2 types.")
-(defconst M2-symbols-function-regexp (regexp-opt '( @M2FUNCTIONS@ ) 'words)
+(defconst M2-symbols-function-regexp (regexp-opt M2-symbols-functions 'words)
   "Regular expression for Macaulay2 functions.")
-(defconst M2-symbols-constant-regexp (regexp-opt '( @M2CONSTANTS@ ) 'words)
+(defconst M2-symbols-constant-regexp (regexp-opt M2-symbols-constants 'words)
   "Regular expression for Macaulay2 constants.")
 
 (provide 'M2-symbols)

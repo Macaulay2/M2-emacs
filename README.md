@@ -214,6 +214,18 @@ It affects all Texinfo manuals viewed in Emacs, including manuals unrelated to M
 (setq Info-hide-note-references 'hide)
 ```
 
+### Completion
+
+`completion-at-point` (`TAB` in a session, `C-c TAB` or `M-TAB` in either mode)
+completes Macaulay2 symbols, so completion frameworks such as
+[company](https://company-mode.github.io/) and
+[corfu](https://github.com/minad/corfu) work automatically.
+
+When `M2-live-completion` is non-nil, symbols are completed by asking the
+running Macaulay2 session, so your own definitions are included. This requires
+Macaulay2 1.27.01 or later. Set it to `nil` to use only the built-in list of
+symbols.
+
 ## Language-server support
 
 Choose Eglot or lsp-mode and register `M2-mode` in your Emacs configuration.
